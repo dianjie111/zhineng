@@ -1,0 +1,14 @@
+cd D:\Users\eeeee\Desktop\Vue3
+
+npm create vue@latest
+
+
+2.
+vue create 项目名
+npm run serve
+
+npm init vue@latest
+
+
+执行这条命令前确保在终端在项目文件夹那里
+npm run dev
