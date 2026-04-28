@@ -167,8 +167,9 @@ const handleClick = () => {
 
 .gallery-item img {
     width: 100%;
-    height: 200px;
-    object-fit: cover;
+    height: 250px;
+    object-fit: contain;
     display: block;
+    background-color: #f1f5f9;
 }
 </style>

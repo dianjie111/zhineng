@@ -131,10 +131,11 @@ const showProgress = ref(false)
 const deliveryAddress = ref('')
 const productionQuantity = ref(0)
 const authorizationCode = ref('')
+const orderTime = ref('')
 const authorizationCodeMaps = {
-    1: ['TEST001', 'TEST002', 'TEST003'],
-    2: ['TEST004', 'TEST005', 'TEST006'],
-    3: ['TEST007', 'TEST008', 'TEST009']
+    1: ['7S2K9F3P5X7R2T9G4J6', 'B6V8D2N5H7M3Q9S2L5', 'Z4C7B2V9N5M8K3J7G2', 'P5F3T7R2X9G4J6D2S7'],
+    2: ['L9K3M7N2B5V8C4G7J2', 'H5S2D7F3G9J4K6M2B7', 'Q3W9E2R5T7Y4U6I2O7'],
+    3: ['A2S7D5F9G3H6J2K7M4', 'Z9X3C7V2B5N8M4J7G2', 'P2T7R5F3G9J4K6M2B7']
 }
 
 const validateAuthorizationCode = () => {
@@ -202,13 +203,15 @@ const submitOrder = () => {
             clearInterval(interval)
             orderId.value = 'WC' + Math.floor(Math.random() * 1000000).toString().padStart(6, '0')
             orderSubmitted.value = true
+            
+            orderTime.value = new Date().toLocaleString()
 
             const order = {
                 id: orderId.value,
                 customer_name: star.value.name,
                 product_name: `球星U盘 - ${star.value.name}`,
                 status: '生产中',
-                order_time: new Date().toLocaleString(),
+                order_time: orderTime.value,
                 delivery_address: deliveryAddress.value,
                 production_quantity: productionQuantity.value,
                 product: JSON.stringify({
@@ -265,6 +268,7 @@ const submitOrder = () => {
                         :src="lineArt?.url"
                         alt="激光线稿"
                         style="max-width: 40%; max-height: 350px; object-fit: contain; border-radius: 8px; border: 3px solid #3b82f6;"
+                        :onerror="`this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27 viewBox=%270 0 200 200%27%3E%3Ctext x=%2750%25%27 y=%2750%25%27 text-anchor=%27middle%27 dominant-baseline=%27middle%27 font-size=%2714%27 fill=%27%2394a3b8%27%3E图片加载失败%3C/text%3E%3C/svg%3E'; this.alt='图片加载失败';`"
                     />
                     <div style="flex: 1; min-width: 200px; background-color: #f8fafc; border-radius: 8px; padding: 20px;">
                         <div style="display: flex; gap: 20px; flex-wrap: wrap;">
@@ -315,7 +319,7 @@ const submitOrder = () => {
                             style="width: 100%; padding: 12px; border: 2px solid #86efac; border-radius: 8px; background-color: white; outline: none; transition: all 0.2s ease;"
                             placeholder="请输入授权码"
                         />
-                        <p style="margin-top: 8px; font-size: 0.875rem; color: #64748b;">测试授权码：TEST001 - TEST009</p>
+                        <p style="margin-top: 8px; font-size: 0.875rem; color: #64748b;">请输入授权码以获取制作数量</p>
                     </div>
                     <div style="flex: 0 0 auto;">
                         <label style="display: block; margin-bottom: 8px; font-weight: 600;">制作数量</label>
@@ -342,7 +346,7 @@ const submitOrder = () => {
                     <li>球星：{{ star.name }}</li>
                     <li>制作数量：{{ productionQuantity }}个</li>
                     <li v-if="deliveryAddress">收货地址：{{ deliveryAddress }}</li>
-                    <li>下单时间：{{ new Date().toLocaleString() }}</li>
+                    <li>下单时间：{{ orderTime }}</li>
                 </ul>
             </div>
 

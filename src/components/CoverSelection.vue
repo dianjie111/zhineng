@@ -125,6 +125,8 @@ const photo = ref(null)
 const lineArtGenerated = ref(false)
 const progress = ref(0)
 const showProgress = ref(false)
+const lineArtError = ref('')
+const currentLineArtUrl = ref('')
 
 onMounted(() => {
     const starData = localStorage.getItem('selectedStar')
@@ -155,6 +157,29 @@ onMounted(() => {
 })
 
 const generateLineArt = () => {
+    lineArtError.value = ''
+    
+    if (!star.value?.lineArts || !star.value?.photos || !photo.value || !photo.value.url) {
+        lineArtError.value = '无法生成线稿：数据不完整'
+        return
+    }
+
+    const photoIndex = star.value.photos.indexOf(photo.value.url)
+    
+    if (photoIndex === -1) {
+        lineArtError.value = '无法生成线稿：未找到对应的照片'
+        return
+    }
+
+    const lineArtUrl = star.value.lineArts[photoIndex]
+    
+    if (!lineArtUrl) {
+        lineArtError.value = '无法生成线稿：未找到对应的线稿文件'
+        return
+    }
+
+    currentLineArtUrl.value = lineArtUrl
+    
     showProgress.value = true
     progress.value = 0
 
@@ -164,7 +189,7 @@ const generateLineArt = () => {
             clearInterval(interval)
             lineArtGenerated.value = true
             localStorage.setItem('lineArt', JSON.stringify({
-                url: star.value.lineArts?.[photo.value?.index],
+                url: lineArtUrl,
                 generated: true
             }))
         }
@@ -195,12 +220,17 @@ const generateLineArt = () => {
                 />
             </div>
 
+            <div v-if="lineArtError" style="margin-top: 24px; padding: 16px; background-color: #fef2f2; border-radius: 8px; border: 1px solid #fecaca; color: #dc2626;">
+                {{ lineArtError }}
+            </div>
+
             <div v-if="lineArtGenerated" style="margin-top: 24px;">
                 <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 16px;">激光线稿效果</h3>
                 <img
-                    :src="star?.lineArts?.[photo.value?.index]"
+                    :src="currentLineArtUrl"
                     alt="激光线稿"
                     style="max-width: 100%; max-height: 400px; object-fit: contain; border-radius: 8px; border: 3px solid #3b82f6;"
+                    :onerror="`this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27 viewBox=%270 0 200 200%27%3E%3Ctext x=%2750%25%27 y=%2750%25%27 text-anchor=%27middle%27 dominant-baseline=%27middle%27 font-size=%2714%27 fill=%27%2394a3b8%27%3E图片加载失败%3C/text%3E%3C/svg%3E'; this.alt='图片加载失败';`"
                 />
             </div>
 

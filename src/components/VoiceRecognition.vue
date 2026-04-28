@@ -310,7 +310,7 @@ onMounted(() => {
                 <h3 style="color: #166534; margin-bottom: 16px;">确认球星</h3>
                 <div style="display: flex; align-items: center; gap: 24px; justify-content: center; flex-wrap: wrap;">
                     <div style="width: 120px; height: 120px; border-radius: 8px; overflow: hidden;">
-                        <img :src="matchedStar.photos[0]" :alt="matchedStar.name" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img :src="matchedStar.photos[0]" :alt="matchedStar.name" style="width: 100%; height: 100%; object-fit: contain; background-color: #f1f5f9;">
                     </div>
                     <div style="text-align: left;">
                         <p style="font-size: 1.125rem; font-weight: 600; margin-bottom: 8px;">{{ matchedStar.name }}</p>

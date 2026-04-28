@@ -108,7 +108,7 @@ onMounted(() => {
                             <th style="padding: 14px; text-align: left; font-weight: 600; border-bottom: 2px solid #e2e8f0;">客户</th>
                             <th style="padding: 14px; text-align: left; font-weight: 600; border-bottom: 2px solid #e2e8f0;">产品</th>
                             <th style="padding: 14px; text-align: center; font-weight: 600; border-bottom: 2px solid #e2e8f0;">数量</th>
-                            <th style="padding: 14px; text-align: left; font-weight: 600; border-bottom: 2px solid #e2e8f0;">状态</th>
+
                             <th style="padding: 14px; text-align: left; font-weight: 600; border-bottom: 2px solid #e2e8f0;">时间</th>
                             <th style="padding: 14px; text-align: center; font-weight: 600; border-bottom: 2px solid #e2e8f0;">操作</th>
                         </tr>
@@ -129,18 +129,7 @@ onMounted(() => {
                             <td style="padding: 14px;">{{ order.customer_name }}</td>
                             <td style="padding: 14px;">{{ order.product_name }}</td>
                             <td style="padding: 14px; text-align: center;">{{ order.production_quantity || 1 }}</td>
-                            <td style="padding: 14px;">
-                                <span :style="{
-                                    padding: '4px 12px',
-                                    borderRadius: '16px',
-                                    fontSize: '0.875rem',
-                                    fontWeight: '500',
-                                    backgroundColor: order.status === '已完成' ? '#f0fdf4' : order.status === '生产中' ? '#fef3c7' : '#f0f9ff',
-                                    color: order.status === '已完成' ? '#166534' : order.status === '生产中' ? '#92400e' : '#1e40af'
-                                }">
-                                    {{ order.status }}
-                                </span>
-                            </td>
+
                             <td style="padding: 14px; color: #64748b;">{{ order.order_time }}</td>
                             <td style="padding: 14px; text-align: center;">
                                 <div style="display: flex; gap: 8px; justify-content: center;">
