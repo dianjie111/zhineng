@@ -13,10 +13,12 @@ const processor = ref(null)
 const confirmMode = ref(false)
 const matchedStar = ref(null)
 const textInput = ref('')
+const countrySearchResults = ref([])
 
 const starDatabase = {
     '马丁内斯': {
         name: '埃米利亚诺·马丁内斯',
+        country: '阿根廷',
         number: '23',
         signature: 'Emiliano Martinez',
         photos: [
@@ -36,6 +38,7 @@ const starDatabase = {
     },
     '梅西': {
         name: '利昂内尔·梅西',
+        country: '阿根廷',
         number: '10',
         signature: 'Lionel Messi',
         photos: [
@@ -55,6 +58,7 @@ const starDatabase = {
     },
     '姆巴佩': {
         name: '基利安·姆巴佩',
+        country: '法国',
         number: '10',
         signature: 'Kylian Mbappe',
         photos: [
@@ -74,6 +78,7 @@ const starDatabase = {
     },
     '内马尔': {
         name: '内马尔·达席尔瓦',
+        country: '巴西',
         number: '10',
         signature: 'Neymar da Silva',
         photos: [
@@ -93,6 +98,7 @@ const starDatabase = {
     },
     'C罗': {
         name: '克里斯蒂亚诺·罗纳尔多',
+        country: '葡萄牙',
         number: '7',
         signature: 'Cristiano Ronaldo',
         photos: [
@@ -112,6 +118,7 @@ const starDatabase = {
     },
     '凯恩': {
         name: '哈里·凯恩',
+        country: '英格兰',
         number: '9',
         signature: 'Harry Kane',
         photos: [
@@ -248,10 +255,33 @@ const cancelSelection = () => {
 
 const searchByText = () => {
     if (!textInput.value.trim()) {
-        recognitionResult.value = '请输入球星姓名'
+        recognitionResult.value = '请输入球星姓名或国家名称'
         return
     }
-    processRecognitionResult(textInput.value.trim())
+    const searchText = textInput.value.trim()
+    
+    for (const starName in starDatabase) {
+        if (searchText === starName || starName.includes(searchText)) {
+            matchedStar.value = starDatabase[starName]
+            confirmMode.value = true
+            countrySearchResults.value = []
+            return
+        }
+    }
+    
+    const countryResults = Object.entries(starDatabase)
+        .filter(([name, data]) => data.country.includes(searchText))
+        .map(([name, data]) => ({ name, ...data }))
+    
+    if (countryResults.length > 0) {
+        countrySearchResults.value = countryResults
+        confirmMode.value = false
+        recognitionResult.value = `找到 ${countryResults.length} 位来自 ${searchText} 的球星`
+    } else {
+        countrySearchResults.value = []
+        confirmMode.value = false
+        recognitionResult.value = '未找到匹配的国家或球星'
+    }
 }
 
 onMounted(() => {
@@ -285,7 +315,7 @@ onMounted(() => {
                     <input
                         type="text"
                         v-model="textInput"
-                        placeholder="请输入球星姓名..."
+                        placeholder="请输入球星姓名或国家名称..."
                         @keyup.enter="searchByText"
                         style="flex: 1; padding: 12px 16px; font-size: 1rem; border: 2px solid #e2e8f0; border-radius: 8px; outline: none; transition: all 0.2s ease;"
                         :style="{
@@ -306,6 +336,24 @@ onMounted(() => {
                 <p style="font-size: 0.9375rem;">{{ recognitionResult }}</p>
             </div>
 
+            <div v-if="countrySearchResults.length > 0" style="margin-top: 24px; padding: 16px; background-color: #f0fdf4; border-radius: 8px;">
+                <h3 style="color: #166534; margin-bottom: 16px;">{{ countrySearchResults[0].country }}球星</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+                    <div 
+                        v-for="star in countrySearchResults" 
+                        :key="star.name"
+                        style="background-color: white; border-radius: 8px; padding: 16px; cursor: pointer; border: 2px solid #e2e8f0; transition: all 0.2s ease;"
+                        @click="selectStar(star.name)"
+                    >
+                        <div style="width: 80px; height: 80px; margin: 0 auto 12px; border-radius: 8px; overflow: hidden;">
+                            <img :src="star.photos[0]" :alt="star.name" style="width: 100%; height: 100%; object-fit: contain; background-color: #f1f5f9;">
+                        </div>
+                        <p style="font-size: 1rem; font-weight: 600; text-align: center;">{{ star.name }}</p>
+                        <p style="font-size: 0.875rem; color: #64748b; text-align: center;">{{ star.signature }}</p>
+                    </div>
+                </div>
+            </div>
+
             <div v-if="confirmMode && matchedStar" style="margin-top: 24px; padding: 24px; background-color: #f0fdf4; border-radius: 8px; border: 2px solid #86efac;">
                 <h3 style="color: #166534; margin-bottom: 16px;">确认球星</h3>
                 <div style="display: flex; align-items: center; gap: 24px; justify-content: center; flex-wrap: wrap;">
@@ -314,7 +362,10 @@ onMounted(() => {
                     </div>
                     <div style="text-align: left;">
                         <p style="font-size: 1.125rem; font-weight: 600; margin-bottom: 8px;">{{ matchedStar.name }}</p>
-                        <p style="font-size: 0.9375rem; color: #64748b;">球衣号码：{{ matchedStar.number }}</p>
+                        <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 4px;">
+                            <span style="padding: 2px 8px; background-color: #f0fdf4; color: #166534; border-radius: 12px; margin-right: 8px;">{{ matchedStar.country }}</span>
+                            球衣号码：{{ matchedStar.number }}
+                        </p>
                     </div>
                 </div>
                 <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center;">
@@ -330,10 +381,18 @@ onMounted(() => {
             <div style="margin-top: 32px;">
                 <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 12px;">热门球星</h3>
                 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
-                    <button class="btn btn-sm btn-secondary" @click="selectStar('梅西')">梅西</button>
-                    <button class="btn btn-sm btn-secondary" @click="selectStar('姆巴佩')">姆巴佩</button>
-                    <button class="btn btn-sm btn-secondary" @click="selectStar('内马尔')">内马尔</button>
-                    <button class="btn btn-sm btn-secondary" @click="selectStar('C罗')">C罗</button>
+                    <button class="btn btn-sm btn-secondary" @click="selectStar('梅西')">
+                        🇦🇷 梅西
+                    </button>
+                    <button class="btn btn-sm btn-secondary" @click="selectStar('姆巴佩')">
+                        🇫🇷 姆巴佩
+                    </button>
+                    <button class="btn btn-sm btn-secondary" @click="selectStar('内马尔')">
+                        🇧🇷 内马尔
+                    </button>
+                    <button class="btn btn-sm btn-secondary" @click="selectStar('C罗')">
+                        🇵🇹 C罗
+                    </button>
                 </div>
             </div>
         </div>
