@@ -148,6 +148,7 @@ const selectStar = (starName) => {
 </script>
 
 <template>
+  <div class="home-root">
     <div class="container">
         <header>
             <h1>世界杯球星定制U盘</h1>
@@ -246,4 +247,5 @@ const selectStar = (starName) => {
             </button>
         </div>
     </div>
+  </div>
 </template>
