@@ -1,7 +1,134 @@
 <script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+const showIntro = ref(true)
+const introPhase = ref(0)
+const introCanvas = ref(null)
+let animationTimer = null
+let canvasAnimId = null
+
+const skipIntro = () => {
+    showIntro.value = false
+    if (animationTimer) clearTimeout(animationTimer)
+    if (canvasAnimId) cancelAnimationFrame(canvasAnimId)
+}
+
+const startIntro = () => {
+    setTimeout(() => { introPhase.value = 1 }, 300)
+    setTimeout(() => { introPhase.value = 2 }, 1500)
+    setTimeout(() => { introPhase.value = 3 }, 3000)
+    animationTimer = setTimeout(() => { introPhase.value = 4 }, 4500)
+    setTimeout(() => { showIntro.value = false }, 5500)
+}
+
+onMounted(() => {
+    startIntro()
+    requestAnimationFrame(() => {
+        if (introCanvas.value) initCanvasAnimation()
+    })
+})
+
+onUnmounted(() => {
+    if (animationTimer) clearTimeout(animationTimer)
+    if (canvasAnimId) cancelAnimationFrame(canvasAnimId)
+})
+
+const initCanvasAnimation = () => {
+    const canvas = introCanvas.value
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+
+    const particles = []
+    const particleCount = 80
+
+    for (let i = 0; i < particleCount; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 3 + 1,
+            speedX: (Math.random() - 0.5) * 1.5,
+            speedY: (Math.random() - 0.5) * 1.5,
+            opacity: Math.random() * 0.5 + 0.2,
+            color: ['#3b82f6', '#60a5fa', '#93c5fd', '#f59e0b', '#fbbf24'][Math.floor(Math.random() * 5)]
+        })
+    }
+
+    const lines = []
+    for (let i = 0; i < 6; i++) {
+        lines.push({
+            startX: Math.random() * canvas.width,
+            startY: Math.random() * canvas.height,
+            endX: Math.random() * canvas.width,
+            endY: Math.random() * canvas.height,
+            progress: 0,
+            speed: Math.random() * 0.01 + 0.005,
+            color: ['#3b82f6', '#60a5fa', '#f59e0b'][Math.floor(Math.random() * 3)]
+        })
+    }
+
+    const animate = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+        particles.forEach(p => {
+            p.x += p.speedX
+            p.y += p.speedY
+            if (p.x < 0 || p.x > canvas.width) p.speedX *= -1
+            if (p.y < 0 || p.y > canvas.height) p.speedY *= -1
+            ctx.beginPath()
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+            ctx.fillStyle = p.color
+            ctx.globalAlpha = p.opacity
+            ctx.fill()
+        })
+
+        lines.forEach(l => {
+            if (l.progress < 1) l.progress += l.speed
+            const currentX = l.startX + (l.endX - l.startX) * Math.min(l.progress, 1)
+            const currentY = l.startY + (l.endY - l.startY) * Math.min(l.progress, 1)
+            ctx.beginPath()
+            ctx.moveTo(l.startX, l.startY)
+            ctx.lineTo(currentX, currentY)
+            ctx.strokeStyle = l.color
+            ctx.globalAlpha = 0.3
+            ctx.lineWidth = 1
+            ctx.stroke()
+            if (l.progress >= 1) {
+                l.progress = 0
+                l.startX = l.endX
+                l.startY = l.endY
+                l.endX = Math.random() * canvas.width
+                l.endY = Math.random() * canvas.height
+            }
+        })
+
+        ctx.globalAlpha = 1
+
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x
+                const dy = particles[i].y - particles[j].y
+                const dist = Math.sqrt(dx * dx + dy * dy)
+                if (dist < 120) {
+                    ctx.beginPath()
+                    ctx.moveTo(particles[i].x, particles[i].y)
+                    ctx.lineTo(particles[j].x, particles[j].y)
+                    ctx.strokeStyle = '#3b82f6'
+                    ctx.globalAlpha = 0.08 * (1 - dist / 120)
+                    ctx.lineWidth = 0.5
+                    ctx.stroke()
+                }
+            }
+        }
+
+        ctx.globalAlpha = 1
+        canvasAnimId = requestAnimationFrame(animate)
+    }
+    animate()
+}
 
 const starDatabase = {
     '马丁内斯': {
@@ -148,8 +275,30 @@ const selectStar = (starName) => {
 </script>
 
 <template>
-  <div class="home-root">
-    <div class="container">
+    <div>
+        <div v-if="showIntro" class="intro-overlay" :class="{ 'intro-fade-out': introPhase === 4 }">
+        <canvas ref="introCanvas" class="intro-canvas"></canvas>
+        <div class="intro-content">
+            <div class="intro-logo" :class="{ 'intro-logo-visible': introPhase >= 1 }">
+                <div class="intro-icon">⚽</div>
+            </div>
+            <div class="intro-title" :class="{ 'intro-title-visible': introPhase >= 2 }">
+                <h1>世界杯球星定制U盘</h1>
+                <div class="intro-title-line"></div>
+            </div>
+            <div class="intro-subtitle" :class="{ 'intro-subtitle-visible': introPhase >= 3 }">
+                <p>打造属于你的专属球星U盘</p>
+            </div>
+        </div>
+        <button class="intro-skip" @click="skipIntro">
+            跳过动画 →
+        </button>
+        <div class="intro-progress">
+            <div class="intro-progress-bar" :style="{ width: (introPhase / 4 * 100) + '%' }"></div>
+        </div>
+    </div>
+
+    <div class="container" :class="{ 'content-visible': !showIntro }">
         <header>
             <h1>世界杯球星定制U盘</h1>
             <p>打造属于你的专属球星U盘</p>
@@ -220,7 +369,7 @@ const selectStar = (starName) => {
             <h2>球星推荐</h2>
             <div class="star-showcase">
                 <div 
-                    v-for="(star, key, index) in Object.entries(starDatabase).slice(0, 6)" 
+                    v-for="(star) in Object.entries(starDatabase).slice(0, 6)" 
                     :key="star[0]"
                     class="star-card"
                     @click="selectStar(star[0])"
@@ -247,5 +396,198 @@ const selectStar = (starName) => {
             </button>
         </div>
     </div>
-  </div>
+    </div>
+    
 </template>
+
+<style scoped>
+.intro-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1s ease;
+}
+
+.intro-fade-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.intro-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.intro-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    color: white;
+}
+
+.intro-logo {
+    opacity: 0;
+    transform: scale(0.3);
+    transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.intro-logo-visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.intro-icon {
+    font-size: 6rem;
+    filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.5));
+    animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.intro-title {
+    margin-top: 32px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease;
+}
+
+.intro-title-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.intro-title h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, #60a5fa, #f59e0b, #60a5fa);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 3s linear infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+.intro-title-line {
+    width: 0;
+    height: 3px;
+    margin: 16px auto 0;
+    background: linear-gradient(90deg, transparent, #3b82f6, #f59e0b, #3b82f6, transparent);
+    border-radius: 2px;
+    animation: lineExpand 1.5s ease forwards;
+    animation-delay: 0.3s;
+}
+
+@keyframes lineExpand {
+    0% { width: 0; }
+    100% { width: 200px; }
+}
+
+.intro-subtitle {
+    margin-top: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+}
+
+.intro-subtitle-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.intro-subtitle p {
+    font-size: 1.25rem;
+    color: #94a3b8;
+    letter-spacing: 8px;
+}
+
+.intro-skip {
+    position: absolute;
+    bottom: 80px;
+    right: 40px;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #94a3b8;
+    padding: 8px 24px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.intro-skip:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.intro-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.intro-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #f59e0b);
+    transition: width 0.5s ease;
+    border-radius: 0 2px 2px 0;
+}
+
+.container {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+}
+
+.content-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+    .intro-icon {
+        font-size: 4rem;
+    }
+
+    .intro-title h1 {
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+    }
+
+    .intro-subtitle p {
+        font-size: 1rem;
+        letter-spacing: 4px;
+    }
+
+    .intro-skip {
+        bottom: 60px;
+        right: 20px;
+        padding: 6px 16px;
+        font-size: 0.75rem;
+    }
+}
+</style>
