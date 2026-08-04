@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { starDatabase } from '../data/stars.js'
 
 const router = useRouter()
 const isListening = ref(false)
@@ -14,129 +15,6 @@ const confirmMode = ref(false)
 const matchedStar = ref(null)
 const textInput = ref('')
 const countrySearchResults = ref([])
-
-const starDatabase = {
-    '马丁内斯': {
-        name: '埃米利亚诺·马丁内斯',
-        country: '阿根廷',
-        number: '23',
-        signature: 'Emiliano Martinez',
-        photos: [
-            '/img3/阿根廷/马丁内斯/MDNS1.jpg',
-            '/img3/阿根廷/马丁内斯/MDNS2.jpg',
-            '/img3/阿根廷/马丁内斯/MDNS3.jpg',
-            '/img3/阿根廷/马丁内斯/MDNS4.jpg'
-        ],
-        lineArts: [
-            '/img3/阿根廷/马丁内斯/MDNS1.png',
-            '/img3/阿根廷/马丁内斯/MDNS2.png',
-            '/img3/阿根廷/马丁内斯/MDNS3.png',
-            '/img3/阿根廷/马丁内斯/MDNS4.png'
-        ],
-        signatureImage: '/img3/阿根廷/马丁内斯/MDNS签名.jpg',
-        numberImage: '/img3/阿根廷/马丁内斯/MDNS号码.png'
-    },
-    '梅西': {
-        name: '利昂内尔·梅西',
-        country: '阿根廷',
-        number: '10',
-        signature: 'Lionel Messi',
-        photos: [
-            '/img3/阿根廷/梅西/MX1.jpg',
-            '/img3/阿根廷/梅西/MX2.jpg',
-            '/img3/阿根廷/梅西/MX3.jpg',
-            '/img3/阿根廷/梅西/MX4.jpg'
-        ],
-        lineArts: [
-            '/img3/阿根廷/梅西/MX1.png',
-            '/img3/阿根廷/梅西/MX2.png',
-            '/img3/阿根廷/梅西/MX3.png',
-            '/img3/阿根廷/梅西/MX4.png'
-        ],
-        signatureImage: '/img3/阿根廷/梅西/MX签名.jpg',
-        numberImage: '/img3/阿根廷/梅西/MX号码.png'
-    },
-    '姆巴佩': {
-        name: '基利安·姆巴佩',
-        country: '法国',
-        number: '10',
-        signature: 'Kylian Mbappe',
-        photos: [
-            '/img3/法国/姆巴佩/MBP1.jpg',
-            '/img3/法国/姆巴佩/MBP2.jpg',
-            '/img3/法国/姆巴佩/MBP3.jpg',
-            '/img3/法国/姆巴佩/MBP4.jpg'
-        ],
-        lineArts: [
-            '/img3/法国/姆巴佩/MBP1.png',
-            '/img3/法国/姆巴佩/MBP2.png',
-            '/img3/法国/姆巴佩/MBP3.png',
-            '/img3/法国/姆巴佩/MBP4.png'
-        ],
-        signatureImage: '/img3/法国/姆巴佩/MBP签名.png',
-        numberImage: '/img3/法国/姆巴佩/MBP号码.png'
-    },
-    '内马尔': {
-        name: '内马尔·达席尔瓦',
-        country: '巴西',
-        number: '10',
-        signature: 'Neymar da Silva',
-        photos: [
-            '/img3/巴西/内马尔/NME1.jpg',
-            '/img3/巴西/内马尔/NME2.jpg',
-            '/img3/巴西/内马尔/NME3.jpg',
-            '/img3/巴西/内马尔/NME4.jpg'
-        ],
-        lineArts: [
-            '/img3/巴西/内马尔/NME1.png',
-            '/img3/巴西/内马尔/NME2.png',
-            '/img3/巴西/内马尔/NME3.png',
-            '/img3/巴西/内马尔/NME4.png'
-        ],
-        signatureImage: '/img3/巴西/内马尔/NME签名.png',
-        numberImage: '/img3/巴西/内马尔/NME号码.png'
-    },
-    'C罗': {
-        name: '克里斯蒂亚诺·罗纳尔多',
-        country: '葡萄牙',
-        number: '7',
-        signature: 'Cristiano Ronaldo',
-        photos: [
-            '/img3/葡萄牙/C罗/CL1.jpg',
-            '/img3/葡萄牙/C罗/CL2.jpg',
-            '/img3/葡萄牙/C罗/CL3.jpg',
-            '/img3/葡萄牙/C罗/CL4.jpg'
-        ],
-        lineArts: [
-            '/img3/葡萄牙/C罗/CL1.png',
-            '/img3/葡萄牙/C罗/CL2.png',
-            '/img3/葡萄牙/C罗/CL3.png',
-            '/img3/葡萄牙/C罗/CL4.png'
-        ],
-        signatureImage: '/img3/葡萄牙/C罗/CL签名.jpg',
-        numberImage: '/img3/葡萄牙/C罗/CL号码.png'
-    },
-    '凯恩': {
-        name: '哈里·凯恩',
-        country: '英格兰',
-        number: '9',
-        signature: 'Harry Kane',
-        photos: [
-            '/img3/英格兰/凯恩/KE1.jpg',
-            '/img3/英格兰/凯恩/KE2.jpg',
-            '/img3/英格兰/凯恩/KE3.jpg',
-            '/img3/英格兰/凯恩/KE4.jpg'
-        ],
-        lineArts: [
-            '/img3/英格兰/凯恩/KE1.png',
-            '/img3/英格兰/凯恩/KE2.png',
-            '/img3/英格兰/凯恩/KE3.png',
-            '/img3/英格兰/凯恩/KE4.png'
-        ],
-        signatureImage: '/img3/英格兰/凯恩/KE签名.png',
-        numberImage: '/img3/英格兰/凯恩/KE号码.png'
-    }
-}
 
 const loadVoskLibrary = () => {
     if (typeof window.Vosk === 'undefined') {
@@ -227,8 +105,11 @@ const stopAudioProcessing = () => {
 
 const processRecognitionResult = (transcript) => {
     for (const starName in starDatabase) {
-        if (transcript.includes(starName) || starName.includes(transcript)) {
-            matchedStar.value = starDatabase[starName]
+        const star = starDatabase[starName]
+        const keywords = [starName, ...(star.aliases || [])]
+        const matched = keywords.some((kw) => transcript.includes(kw) || kw.includes(transcript))
+        if (matched) {
+            matchedStar.value = star
             confirmMode.value = true
             stopAudioProcessing()
             return
@@ -261,8 +142,10 @@ const searchByText = () => {
     const searchText = textInput.value.trim()
     
     for (const starName in starDatabase) {
-        if (searchText === starName || starName.includes(searchText)) {
-            matchedStar.value = starDatabase[starName]
+        const star = starDatabase[starName]
+        const keywords = [starName, star.name, ...(star.aliases || [])]
+        if (keywords.some((kw) => searchText === kw || kw.includes(searchText))) {
+            matchedStar.value = star
             confirmMode.value = true
             countrySearchResults.value = []
             return

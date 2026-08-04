@@ -24,7 +24,14 @@ const startIntro = () => {
 }
 
 onMounted(() => {
-    startIntro()
+    // 从应用内返回首页时（存在上一个路由）不再播放入场动画；
+    // 仅首次直接打开首页（无历史记录）时播放
+    const hasPreviousRoute = !!(window.history.state && window.history.state.back)
+    if (hasPreviousRoute) {
+        showIntro.value = false
+    } else {
+        startIntro()
+    }
     requestAnimationFrame(() => {
         if (introCanvas.value) initCanvasAnimation()
     })
