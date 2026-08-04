@@ -7,6 +7,8 @@ import urllib.parse
 app=Flask(__name__)
 CORS(app)
 
+
+
 @app.route('/api/orders',methods=['GET'])
 def get_orders():
     conn = pymysql.connect(host='localhost',  # 主机名或ip地址
@@ -27,6 +29,7 @@ def get_orders():
     }
     return data
 
+#添加订单
 @app.route('/api/orders', methods=['POST'])
 def create_order():
     conn = pymysql.connect(host='localhost',
