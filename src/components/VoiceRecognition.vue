@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { starDatabase } from '../data/stars.js'
+import starDatabase from '../data/stars.json'
 
 const router = useRouter()
 const isListening = ref(false)

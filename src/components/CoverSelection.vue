@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { starDatabase } from '../data/stars.js'
+import starDatabase from '../data/stars.json'
 
 const router = useRouter()
 const star = ref(null)

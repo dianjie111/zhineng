@@ -133,7 +133,7 @@ onMounted(() => {
                             <td style="padding: 14px; color: #64748b;">{{ order.order_time }}</td>
                             <td style="padding: 14px; text-align: center;">
                                 <div style="display: flex; gap: 8px; justify-content: center;">
-                                    <button class="btn btn-sm btn-secondary" @click="alert('查看功能开发中')">
+                                    <button class="btn btn-sm btn-secondary" @click="">
                                         查看
                                     </button>
                                     <button class="btn btn-sm btn-danger" @click="deleteOrder(order)">
